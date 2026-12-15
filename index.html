@@ -257,7 +257,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="prog" aria-selected="true">Programme</button>
   <button role="tab" data-tab="food" aria-selected="false">Alimentation</button>
-  <button role="tab" data-tab="vid" aria-selected="false">Analyse vidéo</button>
   <button role="tab" data-tab="cit" aria-selected="false">Citations</button>
   <button role="tab" data-tab="log" aria-selected="false">Carnet</button>
 </nav>
@@ -1056,7 +1055,7 @@ $("#openSet").onclick = () => {
   if (!$("#tab-set").hidden) $("#tab-set").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 const savedTab = store.get("tab", "prog");
-showTab(["prog", "log", "food", "vid", "cit", "set"].includes(savedTab) && $("#tab-" + savedTab) ? savedTab : "prog");
+showTab(["prog", "log", "food", "cit", "set"].includes(savedTab) && $("#tab-" + savedTab) ? savedTab : "prog");
 
 /* ---------- Programme ---------- */
 const wk = $("#week");
