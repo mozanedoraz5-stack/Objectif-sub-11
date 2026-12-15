@@ -247,7 +247,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <div class="stats">
     <div class="stat hot"><b id="countdown">—</b><span id="countLbl">jours avant l'objectif</span></div>
     <div class="stat"><b id="pb60">—</b><span id="pb60Lbl">record 60 m</span></div>
-    <div class="stat"><b id="obj60">—</b><span>objectif 60 m</span></div>
+    <div class="stat"><b id="obj60">—</b><span id="obj60Lbl">objectif 60 m</span></div>
   </div>
   <div class="quote">
     <blockquote id="quote"><span class="qday" id="quoteDay">Citation du jour</span><span id="quoteText"></span><cite id="quoteBy"></cite></blockquote>
@@ -392,6 +392,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <label class="field"><span>Date limite</span><input type="date" id="sDate"></label>
     </div>
     <p class="small muted">Tape les temps comme tu veux : 7.15, 7,15 ou 7"15.</p>
+    <div class="field"><span>Afficher en haut de l'appli</span>
+      <div class="seg" id="headSeg" role="group" aria-label="Distance affichée en haut"><button type="button" data-h="60">60 m</button><button type="button" data-h="100">100 m</button></div></div>
     <div class="status" id="sObjStatus" role="status"></div>
   </div>
 
@@ -858,7 +860,7 @@ const parseT = (v) => {
   return t > 0 && t < 100 ? t : null;
 };
 const showT = (t) => { const [a, b] = t.toFixed(2).split("."); return a + '"' + b; };
-const SET_DEF = { obj60: 7.15, obj100: 11.0, date: "2027-05-01" };
+const SET_DEF = { obj60: 7.15, obj100: 11.0, date: "2027-05-01", headDist: 60 };
 let settings = Object.assign({}, SET_DEF, store.get("settings", {}));
 let perfs = store.get("perfs", null) || [{ dist: 60, t: 7.4, date: "2026-12-13", note: "1re compet · 2e · IR3" }];
 const best = (d) => perfs.filter((p) => p.dist === d).reduce((m, p) => (m == null || p.t < m.t ? p : m), null);
@@ -868,10 +870,12 @@ function renderHeader() {
   const tgt = new Date(settings.date + "T00:00:00");
   $("#countdown").textContent = Math.max(0, Math.ceil((tgt - new Date()) / 86400000));
   $("#countLbl").textContent = "jours avant le " + (tgt.getDate() === 1 ? "1er " + tgt.toLocaleDateString("fr-FR", { month: "long" }) : tgt.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }));
-  const b60 = best(60);
-  $("#pb60").textContent = b60 ? showT(b60.t) : "—";
-  $("#pb60Lbl").textContent = "record 60 m";
-  $("#obj60").textContent = showT(settings.obj60);
+  const hd = settings.headDist === 100 ? 100 : 60, bh = best(hd);
+  $("#pb60").textContent = bh ? showT(bh.t) : "—";
+  $("#pb60Lbl").textContent = "record " + hd + " m";
+  $("#obj60").textContent = showT(hd === 100 ? settings.obj100 : settings.obj60);
+  $("#obj60Lbl").textContent = "objectif " + hd + " m";
+  document.querySelectorAll("#headSeg button").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.h) === hd)));
   const o = settings.obj100;
   $("#titleGoal").textContent = Number.isInteger(o) ? "sub " + o : showT(o);
 }
@@ -891,6 +895,9 @@ function renderPerfs() {
 $("#sObj60").value = String(settings.obj60).replace(".", ",");
 $("#sObj100").value = settings.obj100.toFixed(2).replace(".", ",");
 $("#sDate").value = settings.date;
+document.querySelectorAll("#headSeg button").forEach((b) => b.addEventListener("click", () => {
+  settings.headDist = Number(b.dataset.h); store.set("settings", settings); renderHeader();
+}));
 for (const [id, key] of [["#sObj60", "obj60"], ["#sObj100", "obj100"], ["#sDate", "date"]]) {
   $(id).addEventListener("change", () => {
     const st = $("#sObjStatus");
@@ -911,7 +918,7 @@ $("#pAdd").onclick = () => {
   store.set("perfs", perfs);
   st.textContent = !prev || t < prev.t ? "Nouveau record sur " + dist + " m ! 🔥" : "Chrono ajouté ✓"; st.className = "status ok";
   $("#pTime").value = ""; $("#pNote").value = "";
-  renderPerfs(); renderHeader(); chartDist = dist; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.d) === dist))); renderChart();
+  renderPerfs(); renderHeader(); chartDist = dist; document.querySelectorAll(".seg:not(#headSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.d) === dist))); renderChart();
 };
 renderHeader(); renderPerfs();
 /* ---------- Courbe des chronos ---------- */
@@ -956,9 +963,9 @@ function renderChart() {
   tip.textContent = "Dernier : " + showT(last.t) + " le " + fmt(last.date) + (goal ? " · encore " + Math.max(0, pb.t - goal).toFixed(2).replace(".", ",") + " s pour l'objectif" : "");
   box.replaceChildren(svg, tip);
 }
-document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
+document.querySelectorAll(".seg:not(#headSeg) button").forEach((b) => b.onclick = () => {
   chartDist = Number(b.dataset.d);
-  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".seg:not(#headSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   renderChart();
 });
 renderChart();
