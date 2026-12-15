@@ -41,6 +41,8 @@
 }
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
+html:root[data-mode="light"]{color-scheme:light}
+html:root[data-mode="dark"]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;-webkit-text-size-adjust:100%}
 body{padding:0 max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left))}
@@ -227,10 +229,13 @@ dialog{max-height:92vh;overflow:auto}
 .alert{border:1px solid var(--warn);background:color-mix(in srgb, var(--warn) 12%, var(--surface));border-radius:var(--radius);padding:12px 14px;margin:10px 0}
 .alert b{color:var(--warn)}
 </style>
+<script>try{var m=JSON.parse(localStorage.getItem("mode"));if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
 <style>
 @supports not (color: light-dark(#000, #fff)) {
   :root { --bg:#f5f3ef;--surface:#ffffff;--surface-2:#efece6;--line:#ddd8cf;--text:#17181a;--muted:#5f6168;--accent:#c8441b;--accent-soft:#fbe3d9;--ok:#1f7a4a;--warn:#9a5b00 }
   @media (prefers-color-scheme: dark) { :root { --bg:#111214;--surface:#1b1c1f;--surface-2:#24262a;--line:#33353a;--text:#f1efea;--muted:#a3a5ab;--accent:#ff6a3d;--accent-soft:#3a2219;--ok:#4fd18b;--warn:#f2b04c } }
+  html:root[data-mode="dark"] { --bg:#111214;--surface:#1b1c1f;--surface-2:#24262a;--line:#33353a;--text:#f1efea;--muted:#a3a5ab;--accent:#ff6a3d;--accent-soft:#3a2219;--ok:#4fd18b;--warn:#f2b04c }
+  html:root[data-mode="light"] { --bg:#f5f3ef;--surface:#ffffff;--surface-2:#efece6;--line:#ddd8cf;--text:#17181a;--muted:#5f6168;--accent:#c8441b;--accent-soft:#fbe3d9;--ok:#1f7a4a;--warn:#9a5b00 }
 }
 html, body { -webkit-text-size-adjust: 100%; }
 body { padding-bottom: env(safe-area-inset-bottom); }
@@ -392,6 +397,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <label class="field"><span>Date limite</span><input type="date" id="sDate"></label>
     </div>
     <p class="small muted">Tape les temps comme tu veux : 7.15, 7,15 ou 7"15.</p>
+    <div class="field"><span>Apparence</span>
+      <div class="seg" id="themeSeg" role="group" aria-label="Apparence"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Clair</button><button type="button" data-m="dark">Sombre</button></div></div>
     <div class="field"><span>Afficher en haut de l'appli</span>
       <div class="seg" id="headSeg" role="group" aria-label="Distance affichée en haut"><button type="button" data-h="60">60 m</button><button type="button" data-h="100">100 m</button></div></div>
     <div class="status" id="sObjStatus" role="status"></div>
@@ -895,6 +902,15 @@ function renderPerfs() {
 $("#sObj60").value = String(settings.obj60).replace(".", ",");
 $("#sObj100").value = settings.obj100.toFixed(2).replace(".", ",");
 $("#sDate").value = settings.date;
+function applyMode(m) {
+  const root = document.documentElement;
+  if (m === "light" || m === "dark") root.setAttribute("data-mode", m); else root.removeAttribute("data-mode");
+  document.querySelectorAll("#themeSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === (m || "auto"))));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) { const dark = m === "dark" || (m !== "light" && (() => { try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch { return true; } })()); meta.content = dark ? "#111214" : "#f5f3ef"; }
+}
+applyMode(store.get("mode", "auto"));
+document.querySelectorAll("#themeSeg button").forEach((b) => b.addEventListener("click", () => { store.set("mode", b.dataset.m); applyMode(b.dataset.m); }));
 document.querySelectorAll("#headSeg button").forEach((b) => b.addEventListener("click", () => {
   settings.headDist = Number(b.dataset.h); store.set("settings", settings); renderHeader();
 }));
@@ -918,7 +934,7 @@ $("#pAdd").onclick = () => {
   store.set("perfs", perfs);
   st.textContent = !prev || t < prev.t ? "Nouveau record sur " + dist + " m ! 🔥" : "Chrono ajouté ✓"; st.className = "status ok";
   $("#pTime").value = ""; $("#pNote").value = "";
-  renderPerfs(); renderHeader(); chartDist = dist; document.querySelectorAll(".seg:not(#headSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.d) === dist))); renderChart();
+  renderPerfs(); renderHeader(); chartDist = dist; document.querySelectorAll(".seg:not(#headSeg):not(#themeSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.d) === dist))); renderChart();
 };
 renderHeader(); renderPerfs();
 /* ---------- Courbe des chronos ---------- */
@@ -963,9 +979,9 @@ function renderChart() {
   tip.textContent = "Dernier : " + showT(last.t) + " le " + fmt(last.date) + (goal ? " · encore " + Math.max(0, pb.t - goal).toFixed(2).replace(".", ",") + " s pour l'objectif" : "");
   box.replaceChildren(svg, tip);
 }
-document.querySelectorAll(".seg:not(#headSeg) button").forEach((b) => b.onclick = () => {
+document.querySelectorAll(".seg:not(#headSeg):not(#themeSeg) button").forEach((b) => b.onclick = () => {
   chartDist = Number(b.dataset.d);
-  document.querySelectorAll(".seg:not(#headSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".seg:not(#headSeg):not(#themeSeg) button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   renderChart();
 });
 renderChart();
