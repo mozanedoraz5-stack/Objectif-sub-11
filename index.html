@@ -606,6 +606,10 @@ const ANIM = (() => {
       back: () => box(52, 100, 46, 8) + box(42, 50, 8, 52) + `<line class="pr" x1="75" y1="108" x2="75" y2="142"/>`,
       front: (J) => `<circle class="pl" cx="${J.an1[0].toFixed(1)}" cy="${(J.an1[1] - 5).toFixed(1)}" r="6"/>`, frames: [
       { d: 0, hold: 300, t: -12, h1: 92, k1: 80, ft1: 170, a1: 40, f1: 90 }, { d: 700, hold: 200, k1: -15, ft1: 70 }, { d: 1300, hold: 150, k1: 80, ft1: 170 }] },
+    legext: { anchor: "hip", base: { hx: 80, hy: 98 }, ik: false,
+      back: () => box(52, 100, 46, 8) + box(42, 50, 8, 52) + `<line class="pr" x1="75" y1="108" x2="75" y2="142"/>`,
+      front: (J) => `<circle class="pl" cx="${J.an1[0].toFixed(1)}" cy="${(J.an1[1] + 5).toFixed(1)}" r="6"/>`, frames: [
+      { d: 0, hold: 300, t: -12, h1: 92, k1: -15, ft1: 70, a1: 40, f1: 90 }, { d: 600, hold: 400, k1: 80, ft1: 170 }, { d: 1300, hold: 150, k1: -15, ft1: 70 }] },
     mollets: { base: { ax: 110 }, back: () => box(70, 136, 60, 6), front: (J) => db(J.hd1), frames: [
       { d: 0, hold: 300, ft1: 92, gy: 136 }, { d: 600, hold: 500, ft1: 45 }, { d: 700, hold: 150, ft1: 92 }] },
     nordic: { anchor: "knee", base: { kx: 80, k1: -92, ft1: 180 }, back: () => box(40, 136, 60, 6),
@@ -777,6 +781,7 @@ const SESSIONS = [
     ["Fentes bulgares", "3×8/jambe", "Pied arrière posé sur un banc, buste légèrement penché, pousse dans le talon", "bulgare"],
     ["Soulevé de terre jambes tendues (RDL)", "3×6–8", "Dos plat, sens l'étirement des ischios", "rdl"],
     ["Leg curl assis (machine ischios)", "×8 · 10 · 12", "Lourd d'abord, puis −10 % et −20 %. Descente en 3 s, stop au moindre tiraillement", "legcurl"],
+    ["Leg extension (machine quadris)", "3×10–12", "Montée rapide, 1 s jambe tendue en haut, descente en 2–3 s. Pas d'à-coups, genou dans l'axe", "legext"],
     ["Mollets debout", "3×12 + dégr.", "Dernière série sans pause : 10 lourd → −25 % au max → −25 % au max. Pas la semaine d'une compet", "mollets"],
     ["Nordic curls", "3×5", "Une fois par semaine, pieds bloqués, descends le plus lentement possible", "nordic"],
     ["Relevés de jambes suspendu", "3×10", "Sans balancer", "leglift"],
