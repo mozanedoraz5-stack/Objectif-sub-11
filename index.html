@@ -268,6 +268,26 @@ textarea{min-height:74px;resize:vertical}
 .tsets{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
 .tsets b{font-family:var(--head);font-size:1.9rem;min-width:2ch;text-align:center}
 .tsets button{min-width:44px}
+/* Minuteur dans l'en-tête */
+.quote{flex-wrap:wrap}
+.qtimer{flex-basis:100%;width:100%;text-align:left;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.qtimer .qt-main{display:flex;align-items:center;gap:14px}
+.qtimer .tring{width:84px;flex:none;margin:0}
+.qtimer .ttime b{font-size:1.5rem}
+.qtimer .qt-side{flex:1;min-width:0;display:grid;gap:8px}
+.qtimer .tctl{justify-content:flex-start;margin:0;gap:6px;flex-wrap:nowrap}
+.qtimer .tctl button{min-height:42px;padding:6px 12px}
+.qtimer .tctl .primary{min-width:0;flex:1;min-height:42px;font-size:1rem}
+.qtimer .tpre{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:12px}
+.qtimer .tpre::-webkit-scrollbar{display:none}
+.qtimer .tpre button{flex:none;min-height:32px;padding:2px 11px;font-size:.85rem}
+.qtimer .tsets{justify-content:flex-start;margin-top:10px;gap:8px}
+.qtimer .tsets b{font-size:1.4rem;line-height:1}
+.qtimer .tsets button{min-width:36px;min-height:34px;padding:2px 8px}
+.qtimer .tzero{margin-left:auto;font-size:.78rem;min-height:30px!important}
+.timer.go #tState{color:var(--ok)}
+.tmini{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border-radius:999px;background:var(--accent);border-color:var(--accent);color:#fff;font-family:var(--head);font-size:1.25rem;font-weight:800;padding:8px 18px;box-shadow:0 6px 20px rgb(0 0 0 / .3);font-variant-numeric:tabular-nums}
+.tmini.go{background:var(--ok);border-color:var(--ok)}
 </style>
 <script>try{var m=JSON.parse(localStorage.getItem("mode"));if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
 </head>
@@ -285,6 +305,18 @@ textarea{min-height:74px;resize:vertical}
   </div>
   <div class="quote">
     <blockquote id="quote"><span class="qday" id="quoteDay">Citation du jour</span><span id="quoteText"></span><cite id="quoteBy"></cite></blockquote>
+    <div class="qtimer timer" id="timerCard">
+      <div class="qt-main">
+        <div class="tring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle class="arc" id="tArc" cx="100" cy="100" r="88"/></svg><div class="ttime"><b id="tTime" aria-live="off">2:00</b></div></div>
+        <div class="qt-side">
+          <span class="qday" style="margin:0">Minuteur de récup · <span id="tState">Prêt</span></span>
+          <div class="tctl"><button type="button" class="primary" id="tStart">Démarrer</button><button type="button" id="tPlus">+15 s</button><button type="button" id="tReset" aria-label="Remettre le minuteur" title="Remettre">↺</button></div>
+        </div>
+      </div>
+      <div class="tpre" id="tPre" role="group" aria-label="Durée de récup"></div>
+      <div class="tsets"><span class="small muted">Séries faites</span><button type="button" id="tSetMinus" aria-label="Une série en moins">−</button><b id="tSets">0</b><button type="button" id="tSetPlus" aria-label="Une série en plus">+</button><button type="button" id="tSetZero" class="tzero">Remettre à 0</button></div>
+    </div>
+    <button type="button" class="tmini" id="tMini" hidden></button>
   </div>
 </header>
 
@@ -292,7 +324,6 @@ textarea{min-height:74px;resize:vertical}
   <button role="tab" data-tab="prog" aria-selected="true">Programme</button>
   <button role="tab" data-tab="food" aria-selected="false">Alimentation</button>
   <button role="tab" data-tab="cit" aria-selected="false">Citations</button>
-  <button role="tab" data-tab="rest" aria-selected="false">Minuteur</button>
   <button role="tab" data-tab="log" aria-selected="false">Carnet</button>
 </nav>
 
@@ -393,22 +424,6 @@ textarea{min-height:74px;resize:vertical}
   </div>
 </section>
 
-<section id="tab-rest" hidden>
-  <h2>Minuteur de récup</h2>
-  <div class="card timer" id="timerCard">
-    <div class="tring">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle class="arc" id="tArc" cx="100" cy="100" r="88"/></svg>
-      <div class="ttime"><b id="tTime" aria-live="off">2:00</b><span id="tState">Prêt</span></div>
-    </div>
-    <div class="tpre" id="tPre" role="group"></div>
-    <div class="tctl">
-      <button type="button" class="primary" id="tStart">Démarrer</button>
-      <button type="button" id="tPlus">+15 s</button>
-      <button type="button" id="tReset">Remettre</button>
-    </div>
-    <div class="tsets"><button type="button" id="tSetMinus">−</button><div><span class="small muted">Séries faites</span><br><b id="tSets">0</b></div><button type="button" id="tSetPlus">+</button></div>
-  </div>
-</section>
 
 <section id="tab-log" hidden>
   <h2>Mon carnet de séances</h2>
@@ -759,7 +774,7 @@ renderHeader(); renderPerfs();
 /* ---------- Onglets ---------- */
 function showTab(t) {
   document.querySelectorAll("nav.tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t)));
-  for (const id of ["prog", "log", "food", "cit", "rest", "set"]) $("#tab-" + id).hidden = id !== t;
+  for (const id of ["prog", "log", "food", "cit", "set"]) $("#tab-" + id).hidden = id !== t;
   $("#openSet").setAttribute("aria-pressed", String(t === "set"));
   store.set("tab", t);
 }
@@ -813,28 +828,67 @@ function openEx(name, sets, note, img1, img2) {
 $("#dlgClose").onclick = () => dlg.close();
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
-/* ---------- Minuteur ---------- */
+/* ---------- Minuteur de récup ---------- */
 (() => {
-  const PRESETS = [60, 90, 120, 180, 240, 300], C = 2 * Math.PI * 88, arc = $("#tArc"), card = $("#timerCard");
+  const PRESETS = [60, 90, 120, 180, 240, 300, 360, 480];
+  const C = 2 * Math.PI * 88, arc = $("#tArc"), card = $("#timerCard");
   arc.style.strokeDasharray = C;
-  let dur = 120, end = null, paused = null, sets = 0, total = 120, iv = null;
+  let dur = store.get("tDur", 120), end = store.get("tEnd", null), paused = store.get("tLeft", null), sets = store.get("tSets", 0), total = store.get("tTotal", null);
+  let iv = null, actx = null, lock = null, lastBeep = null;
   const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   const leftNow = () => (end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : paused != null ? paused : dur);
+  const save = () => { store.set("tDur", dur); store.set("tEnd", end); store.set("tLeft", paused); store.set("tSets", sets); store.set("tTotal", total); };
+  const beep = (f = 880, len = 0.16, at = 0) => { try { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "sine"; o.connect(g); g.connect(actx.destination); const t = actx.currentTime + at; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.start(t); o.stop(t + len + 0.05); } catch {} };
+  const wake = async (on) => { try { if (on && "wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } else if (!on && lock) { await lock.release(); lock = null; } } catch {} };
+  const miniBtn = $("#tMini"); let cardSeen = true, goAt = 0;
+  try { new IntersectionObserver((es) => { cardSeen = es[0].isIntersecting; draw(); }).observe(card); } catch {}
+  if (miniBtn) miniBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const mini = (s, running, go) => { if (!miniBtn) return; miniBtn.textContent = go ? "Go ! Série suivante" : (running ? "⏱ " : "⏸ ") + mmss(s); miniBtn.classList.toggle("go", go); miniBtn.hidden = cardSeen || !(running || paused != null || (go && Date.now() - goAt < 10000)); };
   function draw() {
-    const s = leftNow(); $("#tTime").textContent = mmss(s);
-    arc.style.strokeDashoffset = String(C * (1 - (total ? Math.min(1, s / total) : 0)));
-    $("#tState").textContent = card.classList.contains("go") ? "Go ! Série suivante" : end ? "Récup en cours" : paused != null ? "En pause" : "Prêt";
-    $("#tStart").textContent = end ? "Pause" : paused != null ? "Reprendre" : "Démarrer";
+    const s = leftNow(), running = !!end;
+    $("#tTime").textContent = mmss(s);
+    const base = (end || paused != null) && total ? total : dur;
+    arc.style.strokeDashoffset = String(C * (1 - (base ? Math.min(1, s / base) : 0)));
+    const go = card.classList.contains("go");
+    $("#tState").textContent = go ? "Go ! Série suivante" : running ? "Récup en cours" : paused != null ? "En pause" : "Prêt";
+    $("#tStart").textContent = running ? "Pause" : paused != null ? "Reprendre" : "Démarrer";
     $("#tSets").textContent = sets;
+    mini(s, running, go);
     document.querySelectorAll("#tPre button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.s) === dur)));
   }
-  function tick() { if (end && leftNow() <= 0) { end = null; paused = null; sets++; clearInterval(iv); iv = null; card.classList.add("go"); } draw(); }
-  $("#tPre").replaceChildren(...PRESETS.map((s) => { const b = el("button", { type: "button", text: mmss(s) }); b.dataset.s = s; b.onclick = () => { dur = total = s; end = null; paused = null; card.classList.remove("go"); clearInterval(iv); iv = null; draw(); }; return b; }));
-  $("#tStart").onclick = () => { card.classList.remove("go"); if (end) { paused = leftNow(); end = null; clearInterval(iv); iv = null; } else { end = Date.now() + (paused != null ? paused : dur) * 1000; paused = null; iv = setInterval(tick, 250); } draw(); };
-  $("#tPlus").onclick = () => { if (end) { end += 15000; total += 15; } else { dur += 15; total = dur; } draw(); };
-  $("#tReset").onclick = () => { end = null; paused = null; total = dur; card.classList.remove("go"); clearInterval(iv); iv = null; draw(); };
-  $("#tSetPlus").onclick = () => { sets++; draw(); };
-  $("#tSetMinus").onclick = () => { sets = Math.max(0, sets - 1); draw(); };
+  function finish() {
+    end = null; paused = null; sets++; save(); stopTick(); wake(false);
+    card.classList.add("go"); goAt = Date.now(); setTimeout(draw, 10100);
+    beep(988, 0.22, 0); beep(988, 0.22, 0.3); beep(1319, 0.5, 0.6);
+    try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch {}
+    draw();
+  }
+  function tick() {
+    const s = leftNow();
+    if (end && s <= 3 && s > 0 && lastBeep !== s) { lastBeep = s; beep(660, 0.1); }
+    if (end && s <= 0) finish(); else draw();
+  }
+  const startTick = () => { if (!iv) iv = setInterval(tick, 250); };
+  const stopTick = () => { clearInterval(iv); iv = null; };
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+  $("#tPre").replaceChildren(...PRESETS.map((s) => { const b = el("button", { type: "button", text: mmss(s) }); b.dataset.s = s; b.onclick = () => { dur = s; end = null; paused = null; card.classList.remove("go"); stopTick(); wake(false); save(); draw(); }; return b; }));
+  $("#tStart").onclick = () => {
+    unlockAudio(); card.classList.remove("go");
+    if (end) { paused = leftNow(); end = null; stopTick(); wake(false); }
+    else { const s = paused != null ? paused : dur; if (paused == null) total = dur; end = Date.now() + s * 1000; paused = null; lastBeep = null; startTick(); wake(true); }
+    save(); draw();
+  };
+  $("#tPlus").onclick = () => {
+    card.classList.remove("go");
+    if (end) { end += 15000; total = (total || dur) + 15; } else if (paused != null) { paused += 15; total = (total || dur) + 15; } else dur = Math.min(dur + 15, 1200);
+    save(); draw();
+  };
+  $("#tReset").onclick = () => { end = null; paused = null; card.classList.remove("go"); stopTick(); wake(false); save(); draw(); };
+  $("#tSetPlus").onclick = () => { sets++; save(); draw(); };
+  $("#tSetMinus").onclick = () => { sets = Math.max(0, sets - 1); save(); draw(); };
+  $("#tSetZero").onclick = () => { sets = 0; save(); draw(); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && end) { wake(true); tick(); } });
+  if (end) { if (end <= Date.now()) { end = null; paused = null; save(); } else startTick(); }
   draw();
 })();
 
